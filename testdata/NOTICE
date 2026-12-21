@@ -1,0 +1,42 @@
+Test data sources
+=================
+
+Inputs are drawn from https://github.com/markedjs/marked/tree/v4.3.0/test/specs
+(commit d65cf6353c93bde557665787270daa3a25514ce8). The examples are a
+collection separate from the MIT-licensed Go code. Source Markdown is paired
+with newly rendered marked HTML and option metadata, not upstream expected
+HTML. The following terms apply to the respective examples and adaptations.
+
+CommonMark and GFM
+------------------
+CommonMark Spec 0.30, Copyright (C) 2014-16 John MacFarlane
+https://spec.commonmark.org/0.30/
+https://github.com/commonmark/commonmark-spec/blob/0.30/LICENSE
+
+GitHub Flavored Markdown Spec 0.29, https://github.github.com/gfm/
+Based on the CommonMark Spec by John MacFarlane.
+
+The commonmark/ and gfm/ entries in specs.json and the commonmark- and gfm-
+entries in plain.json are distributed under Creative Commons Attribution-
+ShareAlike 4.0 International (CC BY-SA 4.0), not MIT:
+https://creativecommons.org/licenses/by-sa/4.0/
+The examples have been extracted, renamed and reformatted as JSON with
+marked output. Adaptations of these examples retain the same license. The minimized
+regressions in fuzz.json include mutations of these inputs and generated
+Markdown. The regression collection is distributed under CC BY-SA 4.0
+with the same attribution; no original-suite inputs are used for fuzzing.
+
+Marked
+------
+The new/ entries are from marked's test/specs/new, with option headers
+removed. The MIT copyright notices, permission and disclaimer for marked
+are reproduced in the Marked section of ../LICENSE.
+
+Original Markdown tests (not distributed here)
+------------------------------------------------
+MarkdownTest 1.0, Copyright (c) 2004 John Gruber. All rights reserved.
+https://daringfireball.net/projects/downloads/MarkdownTest_1.0.zip
+The distribution's MarkdownTest.pl permits redistribution and modification
+under the same terms as Perl itself. Rather than assume the Markdown code
+license covers those fixtures, test/specs/original is read from a local
+marked checkout only. See ../oracle/README.md.

@@ -1,0 +1,52 @@
+#!/usr/bin/env node
+import { copyFileSync, mkdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { generate, originalCases, suites } from './fixtures.mjs';
+import { current, download, read, registry, root, runtime, write } from './runtime.mjs';
+
+const [, , version, flag] = process.argv;
+if (!/^\d+\.\d+\.\d+$/.test(version) || (flag && flag !== '--apply') || process.argv.length > 4) {
+  throw new Error('Usage: oracle/upgrade X.Y.Z [--apply]');
+}
+const release = JSON.parse(await download(`${registry}/${version}`));
+const pin = { version, commit: release.gitHead, integrity: release.dist.integrity };
+if (release.version !== version || !/^[a-f0-9]{40}$/.test(pin.commit) || !pin.integrity?.startsWith('sha512-')) {
+  throw new Error('Missing or inconsistent release metadata');
+}
+// Some releases emit the same deprecation warning on every render.
+const warned = new Set();
+const warn = console.warn;
+console.warn = message => {
+  if (!warned.has(message)) warn(message);
+  warned.add(message);
+};
+const candidate = await runtime(pin, null);
+const stage = resolve(root, '.oracle', `upgrade-${version}`);
+mkdirSync(stage, { recursive: true });
+write(resolve(stage, 'pin.json'), pin);
+generate(candidate, stage);
+console.log(`marked ${current.version} -> ${version}: ${pin.commit}\n${pin.integrity}\nStaged in .oracle/upgrade-${version}`);
+
+function report(suite, before, after) {
+  const changes = { changed: [], new: [], removed: [], 'input only': [] };
+  for (const [name, tc] of Object.entries(after)) {
+    if (!before[name]) changes.new.push(name);
+    else if (before[name].html !== tc.html) changes.changed.push(name);
+    else if (before[name].source !== tc.source) changes['input only'].push(name);
+  }
+  for (const name of Object.keys(before)) if (!after[name]) changes.removed.push(name);
+  for (const [kind, names] of Object.entries(changes)) {
+    console.log(`${suite}: ${names.length} ${kind}${names.length ? ': ' + names.join(', ') : ''}`);
+  }
+}
+for (const suite of suites) {
+  report(suite, read(`testdata/${suite}.json`), read(resolve(stage, `${suite}.json`)));
+}
+report('original', originalCases(await runtime()), originalCases(candidate));
+if (flag === '--apply') {
+  for (const suite of suites) {
+    copyFileSync(resolve(stage, `${suite}.json`), resolve(root, `testdata/${suite}.json`));
+  }
+  copyFileSync(resolve(stage, 'pin.json'), resolve(root, 'oracle/pin.json'));
+  console.log('Applied. Review the mapping, notices and version references before release.');
+}
