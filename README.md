@@ -1,6 +1,12 @@
 # marked-go
 
+[![Go Reference](https://pkg.go.dev/badge/github.com/Clickin/marked-go.svg)](https://pkg.go.dev/github.com/Clickin/marked-go)
+
 A pure Go port of [marked v4.3.0](https://github.com/markedjs/marked/tree/v4.3.0) for non-pedantic GitHub Flavored Markdown (GFM). It uses only the standard library, without cgo. Output is byte-identical to marked on the [conformance suite](oracle/README.md), including 794 spec inputs rendered with and without `breaks`. Email mangling always uses decimal entities rather than randomly mixing decimal and hexadecimal.
+
+## Quick start
+
+Requires Go 1.24 or later. The package name is `marked`.
 
 ```sh
 go get github.com/Clickin/marked-go
