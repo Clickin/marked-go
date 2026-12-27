@@ -27,7 +27,19 @@ func main() {
 }
 ```
 
-**Parse does not sanitize HTML or filter unsafe URLs.** Sanitize the output before displaying untrusted Markdown. `EscapeRawText` and `Escape` are not sanitizers. `Parse` and `WalkBlocks` panic if nesting or expansion limits are exceeded.
+## Security
+
+**`Parse` does not sanitize HTML or filter unsafe URLs.** Like marked.js, marked-go leaves HTML sanitization to dedicated libraries. Before displaying untrusted Markdown, sanitize the **generated HTML** with a library such as [bluemonday](https://github.com/microcosm-cc/bluemonday):
+
+```go
+// Import "github.com/microcosm-cc/bluemonday" in your application.
+policy := bluemonday.UGCPolicy()
+html := policy.Sanitize(marked.Parse(input, marked.Options{}))
+```
+
+Choose a policy that fits your application. `EscapeRawText` and `Escape` are not substitutes for sanitization.
+
+`Parse` and `WalkBlocks` panic if nesting or expansion limits are exceeded.
 
 ## Options and helpers
 
